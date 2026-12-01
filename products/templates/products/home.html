@@ -1,0 +1,649 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProCat AI | Smart Product Discovery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #090d1a;
+    --panel: #11182a;
+    --panel2: #151e33;
+    --text: #f5f7ff;
+    --muted: #929db5;
+    --purple: #9875ff;
+    --cyan: #65d9ed;
+    --line: rgba(255,255,255,.09);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+body:before {
+    content: "";
+    position: fixed;
+    width: 550px; height: 550px;
+    background: #693cff;
+    filter: blur(180px);
+    opacity: .13;
+    top: -260px; left: -180px;
+    pointer-events: none;
+}
+body:after {
+    content: "";
+    position: fixed;
+    width: 450px; height: 450px;
+    background: #00bcd4;
+    filter: blur(180px);
+    opacity: .08;
+    right: -200px; bottom: -200px;
+    pointer-events: none;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+.navbar {
+    height: 72px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    background: rgba(9,13,26,.82);
+    backdrop-filter: blur(18px);
+    position: relative;
+    z-index: 2;
+}
+.brand {
+    display: flex; align-items: center; gap: 11px;
+    font: 700 25px 'Space Grotesk', sans-serif;
+    letter-spacing: -.8px;
+}
+.brand-mark {
+    width: 37px; height: 37px; border-radius: 12px;
+    display: grid; place-items: center;
+    color: white; font-size: 20px;
+    background: linear-gradient(135deg,#9a76ff,#5b50e6);
+    box-shadow: 0 5px 24px #8060ff55;
+}
+.brand span { color: var(--purple); }
+.nav-right {
+    color: var(--muted); font-size: 13px;
+    display: flex; align-items: center; gap: 9px;
+}
+.status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #54e3ad; box-shadow: 0 0 12px #54e3ad;
+}
+.catalog-form { position: relative; z-index: 1; }
+.hero {
+    padding: 58px 7% 38px;
+    position: relative;
+    overflow: hidden;
+}
+.hero-content { max-width: 850px; }
+.eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #c2adff; font-size: 11px; font-weight: 700;
+    letter-spacing: 1.7px; text-transform: uppercase;
+    background: #9672ff18; border: 1px solid #9672ff40;
+    padding: 8px 13px; border-radius: 30px;
+    margin-bottom: 19px;
+}
+.hero h1 {
+    font: 700 clamp(35px,5vw,57px)/1.08 'Space Grotesk',sans-serif;
+    letter-spacing: -2px; max-width: 720px;
+}
+.hero h1 span {
+    background: linear-gradient(90deg,#b69cff,#67d9ed);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+}
+.hero p {
+    color: var(--muted); margin-top: 15px;
+    font-size: 15px; line-height: 1.7;
+}
+.search-wrap {
+    margin-top: 27px; max-width: 650px;
+    display: flex; align-items: center; gap: 12px;
+    background: #151d30; border: 1px solid var(--line);
+    padding: 7px 8px 7px 17px; border-radius: 14px;
+    transition: .25s;
+}
+.search-wrap:focus-within {
+    border-color: #9875ff; box-shadow: 0 0 0 4px #9875ff18;
+}
+.search-icon { color: var(--muted); font-size: 19px; }
+.search-wrap input {
+    flex: 1; min-width: 0; background: transparent;
+    color: white; border: 0; outline: 0; padding: 10px 0;
+}
+.search-wrap input::placeholder { color: #77839c; }
+.search-btn, .primary-btn {
+    border: 0; color: white; font-weight: 700;
+    background: linear-gradient(110deg,#8b68f6,#6255df);
+    border-radius: 10px; padding: 12px 20px;
+    box-shadow: 0 6px 20px #7858f533;
+    transition: .2s;
+}
+.search-btn:hover, .primary-btn:hover {
+    transform: translateY(-2px); box-shadow: 0 9px 26px #7858f566;
+}
+.main-layout {
+    width: 86%; max-width: 1400px; margin: 12px auto 70px;
+    display: grid; grid-template-columns: 250px minmax(0,1fr);
+    gap: 25px; align-items: start;
+}
+.sidebar, .smart-panel {
+    background: linear-gradient(145deg,#151e32,#101729);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+}
+.sidebar {
+    padding: 22px; position: sticky; top: 18px;
+}
+.section-heading {
+    font: 700 16px 'Space Grotesk',sans-serif;
+    margin-bottom: 20px; display: flex; align-items: center; gap: 9px;
+}
+.heading-icon {
+    width: 29px; height: 29px; display: grid; place-items: center;
+    border-radius: 9px; background: #9875ff20; color: #b69cff;
+}
+.filter-label {
+    display: block; color: #dce2f0; font-size: 12px;
+    font-weight: 700; margin: 19px 0 10px;
+}
+.category-option {
+    display: flex; align-items: center; gap: 9px;
+    color: var(--muted); font-size: 13px;
+    padding: 8px 9px; border-radius: 8px;
+    cursor: pointer; transition: .2s;
+}
+.category-option:hover { background: #ffffff09; color: white; }
+.category-option input { accent-color: #9875ff; }
+.price-inputs { display: flex; gap: 8px; }
+.field, .select-field {
+    width: 100%; min-width: 0;
+    background: #0c1323; color: white;
+    border: 1px solid var(--line); border-radius: 9px;
+    padding: 11px 10px; outline: 0; font-size: 12px;
+}
+.field:focus, .select-field:focus { border-color: var(--purple); }
+.select-field { margin-bottom: 17px; }
+.filter-actions { display: flex; flex-direction: column; gap: 9px; }
+.filter-actions button { width: 100%; }
+.reset-link {
+    text-align: center; color: var(--muted);
+    text-decoration: none; font-size: 12px; padding: 8px;
+}
+.reset-link:hover { color: white; }
+.content-area { min-width: 0; }
+.smart-panel {
+    padding: 22px 24px; margin-bottom: 25px;
+    position: relative; overflow: hidden;
+}
+.smart-panel:after {
+    content: "✦"; position: absolute; right: 25px; top: 10px;
+    color: #9875ff; opacity: .15; font-size: 90px;
+    transform: rotate(15deg); pointer-events: none;
+}
+.smart-top {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 8px;
+}
+.ai-icon {
+    width: 39px; height: 39px; display: grid; place-items: center;
+    border-radius: 12px; background: linear-gradient(135deg,#9674ff,#5968dc);
+    font-size: 19px; box-shadow: 0 5px 18px #8060ff44;
+}
+.smart-panel h2 { font: 700 17px 'Space Grotesk',sans-serif; }
+.smart-panel p { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.smart-controls {
+    display: flex; gap: 10px; margin-top: 17px;
+    flex-wrap: wrap; position: relative; z-index: 1;
+}
+.smart-controls .field, .smart-controls .select-field {
+    width: auto; min-width: 150px; flex: 1;
+}
+.smart-controls .primary-btn { white-space: nowrap; }
+.match-message {
+    color: #9fead1 !important; margin-top: 12px;
+    min-height: 18px; font-size: 12px !important;
+}
+.results-head {
+    display: flex; justify-content: space-between;
+    align-items: center; gap: 12px; margin-bottom: 17px;
+}
+.results-head h2 { font: 700 21px 'Space Grotesk',sans-serif; }
+.results-head p { color: var(--muted); font-size: 12px; margin-top: 5px; }
+.result-count {
+    color: #c4b4ff; background: #9875ff18;
+    border: 1px solid #9875ff30; border-radius: 30px;
+    padding: 7px 12px; font-size: 11px; white-space: nowrap;
+}
+.products-area {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 17px;
+}
+.product-card {
+    background: linear-gradient(155deg,#182238,#11192b);
+    border: 1px solid var(--line); border-radius: 16px;
+    overflow: hidden; min-width: 0;
+    transition: transform .28s,border-color .28s,box-shadow .28s;
+    animation: rise .55s both;
+}
+.product-card:hover {
+    transform: translateY(-6px);
+    border-color: #9875ff80;
+    box-shadow: 0 15px 35px #0005,0 0 25px #9875ff12;
+}
+.product-image {
+    height: 190px; position: relative;
+    background: radial-gradient(circle at 50% 45%,#293958,#172238 70%);
+    display: grid; place-items: center; overflow: hidden;
+}
+.product-image img {
+    width: 100%; height: 100%; object-fit: contain;
+    padding: 13px; transition: transform .45s;
+}
+.product-card:hover .product-image img { transform: scale(1.07); }
+.image-placeholder { color: #77839c; font-size: 12px; }
+.product-tag {
+    position: absolute; top: 12px; left: 12px;
+    padding: 6px 9px; border-radius: 20px;
+    color: #d7caff; background: #17152bdc;
+    border: 1px solid #9875ff45; font-size: 9px;
+    text-transform: uppercase; letter-spacing: .7px;
+}
+.match-badge {
+    position: absolute; right: 10px; top: 10px;
+    background: #123d35; color: #8df0c8;
+    border: 1px solid #3bc99a55;
+    border-radius: 20px; padding: 5px 8px;
+    font-size: 10px; display: none;
+}
+.product-info { padding: 16px; }
+.product-info h3 {
+    font: 600 15px/1.4 'Space Grotesk',sans-serif;
+    min-height: 42px; margin: 7px 0;
+}
+.category-text {
+    color: #9d8bdf; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 1px;
+}
+.price {
+    font: 700 21px 'Space Grotesk',sans-serif;
+    margin: 10px 0 7px;
+}
+.card-meta {
+    display: flex; justify-content: space-between;
+    color: var(--muted); font-size: 11px;
+}
+.rating { color: #ffc96b; }
+.card-actions { display: flex; gap: 8px; margin-top: 15px; }
+.compare-btn {
+    flex: 1; background: #ffffff08;
+    border: 1px solid var(--line); color: #dce2f0;
+    padding: 10px 7px; border-radius: 9px;
+    font-size: 11px; transition: .2s;
+}
+.compare-btn:hover, .compare-btn.selected {
+    border-color: #9875ff; color: #c6b5ff; background: #9875ff18;
+}
+.empty-state {
+    grid-column: 1/-1; text-align: center;
+    padding: 55px 20px; border: 1px dashed var(--line);
+    border-radius: 16px; color: var(--muted);
+}
+.empty-state strong { display: block; color: white; font-size: 17px; margin-bottom: 8px; }
+.footer {
+    border-top: 1px solid var(--line); text-align: center;
+    color: #65718a; font-size: 11px; padding: 23px;
+}
+.compare-dock {
+    position: fixed; bottom: 20px; left: 50%;
+    transform: translateX(-50%) translateY(130px);
+    z-index: 10; background: #1b2540;
+    border: 1px solid #9875ff80; border-radius: 15px;
+    padding: 12px 16px; display: flex; align-items: center;
+    gap: 15px; box-shadow: 0 12px 40px #0009;
+    transition: .3s; width: min(520px,92%);
+}
+.compare-dock.visible { transform: translateX(-50%) translateY(0); }
+.compare-dock span { flex: 1; font-size: 12px; color: #dce2f0; }
+.compare-dock button {
+    border: 0; border-radius: 8px; padding: 9px 13px;
+    font-size: 11px; font-weight: 700;
+}
+.compare-open { color: white; background: #8062ed; }
+.compare-clear { color: #b8c1d5; background: #ffffff12; }
+.modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 20;
+    background: #050814d9; backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 18px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+    width: min(650px,100%); background: #151e32;
+    border: 1px solid var(--line); border-radius: 18px;
+    padding: 24px; animation: rise .25s both;
+}
+.modal-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.modal-head h2 { font: 700 20px 'Space Grotesk',sans-serif; }
+.close-modal { background: transparent; color: white; border: 0; font-size: 23px; }
+.compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.compare-table th, .compare-table td {
+    padding: 13px 9px; border-bottom: 1px solid var(--line);
+    text-align: left;
+}
+.compare-table th { color: #bbaaff; }
+.compare-table td { color: #dce2f0; }
+@keyframes rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@media(max-width:1100px) {
+    .products-area { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:760px) {
+    .navbar { padding: 0 5%; height: 64px; }
+    .nav-right { font-size: 11px; }
+    .hero { padding: 42px 5% 28px; }
+    .main-layout { width: 90%; grid-template-columns: 1fr; gap: 18px; }
+    .sidebar { position: static; }
+    .products-area { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    .product-image { height: 155px; }
+    .product-info { padding: 12px; }
+    .product-info h3 { font-size: 13px; }
+    .price { font-size: 18px; }
+}
+@media(max-width:430px) {
+    .products-area { grid-template-columns: 1fr; }
+    .product-image { height: 210px; }
+    .search-btn { padding: 11px 13px; }
+    .hero h1 { letter-spacing: -1px; }
+}
+</style>
+</head>
+
+<body>
+<nav class="navbar">
+    <div class="brand"><div class="brand-mark">✦</div>Pro<span>Cat</span></div>
+    <div class="nav-right"><i class="status-dot"></i> SMART PRODUCT DISCOVERY</div>
+</nav>
+
+<form method="GET" class="catalog-form" id="catalogForm">
+<section class="hero">
+    <div class="hero-content">
+        <div class="eyebrow">✦ Smarter shopping starts here</div>
+        <h1>Discover products.<br><span>Choose with confidence.</span></h1>
+        <p>Explore, compare and find products that match your needs and budget.</p>
+        <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input type="text" name="search" placeholder="Search products by name..." value="{{ search_query }}">
+            <button class="search-btn" type="submit">Search ↗</button>
+        </div>
+    </div>
+</section>
+
+<main class="main-layout">
+    <aside class="sidebar">
+        <h2 class="section-heading"><span class="heading-icon">☷</span> Refine Search</h2>
+
+        <label class="filter-label">CATEGORY</label>
+        {% for value,label in category_choices %}
+        <label class="category-option">
+            <input type="radio" name="category" value="{{ value }}" {% if selected_category == value %}checked{% endif %}>
+            {{ label }}
+        </label>
+        {% endfor %}
+        <label class="category-option">
+            <input type="radio" name="category" value="" {% if not selected_category %}checked{% endif %}>
+            All categories
+        </label>
+
+        <label class="filter-label">PRICE RANGE (₹)</label>
+        <div class="price-inputs">
+            <input class="field" type="number" min="0" name="min_price" placeholder="Min" value="{{ min_price }}">
+            <input class="field" type="number" min="0" name="max_price" placeholder="Max" value="{{ max_price }}">
+        </div>
+
+        <label class="filter-label" for="sortSelect">SORT PRODUCTS</label>
+        <select class="select-field" name="sort" id="sortSelect">
+            <option value="">Recommended order</option>
+            <option value="price_low" {% if selected_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_high" {% if selected_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+            <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>Top Rated</option>
+        </select>
+
+        <div class="filter-actions">
+            <button class="primary-btn" type="submit">Apply Filters →</button>
+            <a class="reset-link" href="/">Clear all filters</a>
+        </div>
+    </aside>
+
+    <section class="content-area">
+        <div class="smart-panel">
+            <div class="smart-top">
+                <div class="ai-icon">✧</div>
+                <div>
+                    <h2>Smart Match Assistant</h2>
+                    <p>Tell us your budget and category. We'll find the closest matches from this catalog.</p>
+                </div>
+            </div>
+            <div class="smart-controls">
+                <input class="field" type="number" id="budgetInput" min="1" placeholder="Your budget (₹)">
+                <select class="select-field" id="matchCategory">
+                    <option value="">Any category</option>
+                    {% for value,label in category_choices %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button class="primary-btn" type="button" id="matchButton">Find my match ✦</button>
+            </div>
+            <p class="match-message" id="matchMessage" aria-live="polite"></p>
+        </div>
+
+        <div class="results-head">
+            <div>
+                <h2>Explore Products</h2>
+                <p>Products selected from your catalog</p>
+            </div>
+            <span class="result-count">{{ products|length }} PRODUCTS</span>
+        </div>
+
+        <div class="products-area" id="productsArea">
+        {% for product in products %}
+            <article class="product-card"
+                data-name="{{ product.name|escape }}"
+                data-category="{{ product.category }}"
+                data-price="{{ product.price }}"
+                data-rating="{{ product.rating }}"
+                data-stock="{{ product.stock }}">
+                <div class="product-image">
+                    <span class="product-tag">{{ product.get_category_display }}</span>
+                    <span class="match-badge">Best match</span>
+                    {% if product.image %}
+                        <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <span class="image-placeholder" style="display:none;">Image unavailable</span>
+                    {% else %}
+                        <span class="image-placeholder">No product image</span>
+                    {% endif %}
+                </div>
+                <div class="product-info">
+                    <span class="category-text">{{ product.get_category_display }}</span>
+                    <h3>{{ product.name }}</h3>
+                    <div class="price">₹{{ product.price }}</div>
+                    <div class="card-meta">
+                        <span class="rating">★ {{ product.rating }} / 5</span>
+                        <span>{% if product.stock > 0 %}{{ product.stock }} in stock{% else %}Out of stock{% endif %}</span>
+                    </div>
+                    <div class="card-actions">
+                        <button class="compare-btn" type="button">＋ Compare</button>
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <strong>No products found</strong>
+                Try changing your search or filters to discover more products.
+            </div>
+        {% endfor %}
+        </div>
+    </section>
+</main>
+</form>
+
+<footer class="footer">ProCat AI · Smart Product Discovery Platform</footer>
+
+<div class="compare-dock" id="compareDock">
+    <span id="compareCount">0 products selected</span>
+    <button class="compare-open" type="button" id="openCompare">Compare now</button>
+    <button class="compare-clear" type="button" id="clearCompare">Clear</button>
+</div>
+
+<div class="modal-backdrop" id="compareModal">
+    <div class="modal">
+        <div class="modal-head">
+            <h2>Product comparison</h2>
+            <button class="close-modal" type="button" id="closeCompare">×</button>
+        </div>
+        <div id="comparisonContent"></div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const cards = Array.from(document.querySelectorAll('.product-card'));
+    const budgetInput = document.getElementById('budgetInput');
+    const categoryInput = document.getElementById('matchCategory');
+    const matchButton = document.getElementById('matchButton');
+    const matchMessage = document.getElementById('matchMessage');
+    const dock = document.getElementById('compareDock');
+    const countText = document.getElementById('compareCount');
+    const modal = document.getElementById('compareModal');
+    const selected = new Set();
+
+    matchButton.addEventListener('click', function () {
+        const budget = Number(budgetInput.value);
+        const category = categoryInput.value;
+
+        if (!budget || budget <= 0) {
+            matchMessage.textContent = 'Please enter a valid budget to find your match.';
+            budgetInput.focus();
+            return;
+        }
+
+        const eligible = cards.filter(card => {
+            const price = Number(card.dataset.price);
+            const categoryMatch = !category || card.dataset.category === category;
+            return price <= budget && categoryMatch;
+        });
+
+        cards.forEach(card => {
+            card.classList.remove('best-match');
+            card.querySelector('.match-badge').style.display = 'none';
+            card.style.opacity = '.45';
+        });
+
+        if (!eligible.length) {
+            matchMessage.textContent = 'No product found within this budget and category. Try increasing your budget.';
+            cards.forEach(card => card.style.opacity = '1');
+            return;
+        }
+
+        eligible.sort((a, b) => {
+            const scoreA = Number(a.dataset.rating) * 20 + (Number(a.dataset.price) / budget) * 10;
+            const scoreB = Number(b.dataset.rating) * 20 + (Number(b.dataset.price) / budget) * 10;
+            return scoreB - scoreA;
+        });
+
+        eligible.forEach((card, index) => {
+            card.style.opacity = '1';
+            if (index < 3) {
+                card.querySelector('.match-badge').style.display = 'block';
+                card.style.borderColor = '#55d6ad';
+                setTimeout(() => card.style.borderColor = '', 2500);
+            }
+        });
+
+        matchMessage.textContent = 'Found ' + eligible.length + ' matching product(s). Top matches are highlighted based on rating and your budget.';
+        eligible[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    cards.forEach(card => {
+        const button = card.querySelector('.compare-btn');
+        button.addEventListener('click', function () {
+            if (selected.has(card)) {
+                selected.delete(card);
+                button.classList.remove('selected');
+                button.textContent = '＋ Compare';
+            } else {
+                if (selected.size >= 2) {
+                    matchMessage.textContent = 'You can compare up to two products at a time.';
+                    return;
+                }
+                selected.add(card);
+                button.classList.add('selected');
+                button.textContent = '✓ Added';
+            }
+            updateDock();
+        });
+    });
+
+    function updateDock() {
+        countText.textContent = selected.size + ' of 2 products selected';
+        dock.classList.toggle('visible', selected.size > 0);
+    }
+
+    document.getElementById('clearCompare').addEventListener('click', function () {
+        selected.forEach(card => {
+            const button = card.querySelector('.compare-btn');
+            button.classList.remove('selected');
+            button.textContent = '＋ Compare';
+        });
+        selected.clear();
+        updateDock();
+    });
+
+    document.getElementById('openCompare').addEventListener('click', function () {
+        if (selected.size !== 2) {
+            matchMessage.textContent = 'Select two products to compare.';
+            return;
+        }
+        const items = Array.from(selected);
+        const fields = [
+            ['Product', card => card.dataset.name],
+            ['Category', card => card.dataset.category],
+            ['Price', card => '₹' + card.dataset.price],
+            ['Rating', card => card.dataset.rating + ' / 5'],
+            ['Stock', card => card.dataset.stock + ' units']
+        ];
+        let html = '<table class="compare-table"><thead><tr><th>Details</th><th>Product 1</th><th>Product 2</th></tr></thead><tbody>';
+        fields.forEach(([label, getter]) => {
+            html += '<tr><th>' + label + '</th><td>' + getter(items[0]) + '</td><td>' + getter(items[1]) + '</td></tr>';
+        });
+        html += '</tbody></table>';
+        document.getElementById('comparisonContent').innerHTML = html;
+        modal.classList.add('open');
+    });
+
+    document.getElementById('closeCompare').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', event => {
+        if (event.target === modal) modal.classList.remove('open');
+    });
+})();
+</script>
+</body>
+</html>
